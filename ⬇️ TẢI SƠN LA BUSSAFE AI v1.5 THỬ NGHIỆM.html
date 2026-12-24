@@ -1,0 +1,1773 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sơn La BusSafe AI v1.5 — Tuyên truyền & Đánh giá nhận thức ATGT</title>
+  <style>
+    :root {
+      --primary: #0F2942;
+      --primary-2: #163859;
+      --accent: #F59E0B;
+      --accent-hover: #D97706;
+      --bg: #F8FAFC;
+      --card: #FFFFFF;
+      --text: #0F172A;
+      --muted: #475569;
+      --border: #CBD5E1;
+      --success-bg: #ECFDF5;
+      --success-text: #065F46;
+      --warn-bg: #FFFBEB;
+      --warn-text: #92400E;
+      --err-bg: #FEF2F2;
+      --err-text: #991B1B;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    /* HEADER & TABS */
+    .top-header {
+      background-color: var(--primary);
+      color: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(15, 41, 66, 0.2);
+      position: relative;
+      z-index: 20;
+      width: 100%;
+    }
+
+    .header-inner {
+      max-width: 1152px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1 1 260px;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background-color: var(--accent);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: #CBD5E1;
+    }
+
+    .cfg-btn {
+      background-color: #1E293B;
+      color: #FFFFFF;
+      border: 1px solid #475569;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cfg-btn:hover {
+      background-color: #334155;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background-color: #FBBF24;
+      display: inline-block;
+    }
+
+    .status-dot.active {
+      background-color: #34D399;
+    }
+
+    .nav-wrap {
+      background-color: var(--primary-2);
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      width: 100%;
+    }
+
+    .nav-inner {
+      max-width: 1152px;
+      margin: 0 auto;
+      padding: 8px 12px;
+    }
+
+    /* Lưới tab 2 cột ở màn hẹp, 4 cột ở màn rộng; không bao giờ cắt chữ tab 4 */
+    .tab-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      width: 100%;
+    }
+
+    @media (min-width: 700px) {
+      .tab-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    .tab-btn {
+      min-width: 0;
+      width: 100%;
+      padding: 10px 8px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background-color: rgba(255, 255, 255, 0.06);
+      color: #F1F5F9;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.3;
+      text-align: center;
+      white-space: normal;
+      overflow-wrap: break-word;
+      cursor: pointer;
+    }
+
+    .tab-btn:hover {
+      background-color: rgba(255, 255, 255, 0.16);
+    }
+
+    .tab-btn.is-active {
+      background-color: var(--accent);
+      color: var(--primary);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* MAIN & CARDS */
+    .main-container {
+      max-width: 1152px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 18px 16px 28px;
+      flex: 1;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.is-visible {
+      display: block;
+    }
+
+    .card {
+      background-color: var(--card);
+      border: 1px solid #E2E8F0;
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .badge-amber {
+      background-color: #FEF3C7;
+      color: #92400E;
+    }
+
+    .badge-red {
+      background-color: #FEE2E2;
+      color: #991B1B;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .card-sub {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* FORM CONTROLS */
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    select, input[type="text"], input[type="password"], textarea {
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+      background-color: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      max-width: 100%;
+    }
+
+    select:focus, input:focus, textarea:focus {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      background-color: #1E3A5F;
+    }
+
+    .btn-accent {
+      background-color: var(--accent);
+      color: var(--primary);
+    }
+
+    .btn-accent:hover {
+      background-color: var(--accent-hover);
+      color: #FFFFFF;
+    }
+
+    .btn-success {
+      background-color: #047857;
+      color: #FFFFFF;
+    }
+
+    .btn-outline {
+      background-color: #FFFFFF;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    /* GRIDS */
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (min-width: 600px) {
+      .grid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 900px) {
+      .grid-4 {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (min-width: 768px) {
+      .grid-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (min-width: 768px) {
+      .grid-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .map-layout {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (min-width: 900px) {
+      .map-layout {
+        grid-template-columns: 2fr 1fr;
+      }
+    }
+
+    .metric-box {
+      background-color: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .metric-label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .metric-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-top: 4px;
+    }
+
+    .ai-box {
+      background-color: #FFFBEB;
+      border: 1px solid #FDE68A;
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 14px;
+    }
+
+    .ai-box-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .schematic-box {
+      background-color: #0F172A;
+      color: #F8FAFC;
+      border-radius: 12px;
+      padding: 12px;
+      border: 1px solid #334155;
+    }
+
+    .schematic-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: #FCD34D;
+      margin-bottom: 8px;
+    }
+
+    .risk-sidebar {
+      background-color: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 12px;
+      max-height: 410px;
+      overflow-y: auto;
+    }
+
+    .risk-item {
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .risk-item.selected {
+      background-color: #FFFBEB;
+      border-color: #F59E0B;
+    }
+
+    .guide-card {
+      background-color: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .guide-title {
+      margin: 0 0 6px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .guide-desc {
+      margin: 0;
+      font-size: 13px;
+      color: #334155;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 12px;
+      background-color: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    @media (min-width: 700px) {
+      .form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .span-2 {
+        grid-column: span 2;
+      }
+    }
+
+    .field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #1E293B;
+    }
+
+    .w-full-input {
+      width: 100%;
+    }
+
+    .quiz-card {
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background-color: #FFFFFF;
+    }
+
+    .opt-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 9px 12px;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .opt-label:hover {
+      background-color: #F8FAFC;
+    }
+
+    .feedback-box {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+    }
+
+    .feedback-ok {
+      background-color: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid #A7F3D0;
+    }
+
+    .feedback-warn {
+      background-color: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid #FDE68A;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      background-color: #F8FAFC;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 10px;
+      background-color: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 4px;
+      margin-bottom: 10px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background-color: var(--primary);
+    }
+
+    .bar-fill.green {
+      background-color: #059669;
+    }
+
+    .toast-banner {
+      display: none;
+      margin-bottom: 14px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      background-color: #EFF6FF;
+      color: #1E3A8A;
+      border: 1px solid #BFDBFE;
+    }
+
+    .toast-banner.is-visible {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 23, 42, 0.65);
+      z-index: 50;
+      padding: 16px;
+      align-items: center;
+      justify-content: center;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .modal-card {
+      background-color: #FFFFFF;
+      border-radius: 16px;
+      max-width: 520px;
+      width: 100%;
+      padding: 18px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 35px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #E2E8F0;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    .footer {
+      background-color: #0F172A;
+      color: #CBD5E1;
+      font-size: 12px;
+      padding: 14px 16px;
+      margin-top: auto;
+    }
+
+    .footer-inner {
+      max-width: 1152px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+
+  <header class="top-header">
+    <div class="header-inner">
+      <div class="brand-box">
+        <div class="brand-logo">SL</div>
+        <div>
+          <h1 class="brand-title">Sơn La BusSafe AI <small style="font-size:12px;color:#FCD34D">v1.5 thử nghiệm</small></h1>
+          <p class="brand-sub">Tuyên truyền ATGT, cảnh báo rủi ro tuyến đèo &amp; đánh giá nhận thức vận tải khách</p>
+        </div>
+      </div>
+      <button type="button" id="btnOpenConfig" class="cfg-btn">
+        <span>⚙️ Cấu hình AI</span>
+        <span id="aiStatusDot" class="status-dot"></span>
+      </button>
+    </div>
+
+    <nav class="nav-wrap" aria-label="Điều hướng chức năng">
+      <div class="nav-inner">
+        <div class="tab-grid">
+          <button type="button" id="tab-btn-1" data-tab="1" class="tab-btn is-active">
+            1. Tuyên truyền &amp; Bản đồ
+          </button>
+          <button type="button" id="tab-btn-2" data-tab="2" class="tab-btn">
+            2. Đánh giá nhận thức
+          </button>
+          <button type="button" id="tab-btn-3" data-tab="3" class="tab-btn">
+            3. Checklist xuất bến
+          </button>
+          <button type="button" id="tab-btn-4" data-tab="4" class="tab-btn">
+            4. Thống kê CSGT
+          </button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main class="main-container">
+<div class="card" style="background:#fff7ed;border-color:#fdba74" role="note"><strong>PHIÊN BẢN THỬ NGHIỆM v1.5</strong><p style="margin:6px 0 0">Dữ liệu điểm nguy cơ và thống kê khởi tạo là dữ liệu mẫu, chưa phải xác minh thực địa. Ứng dụng chỉ hỗ trợ giáo dục, không dùng để quyết định xuất bến. Dữ liệu mới chỉ tồn tại trong phiên làm việc và không đồng bộ giữa các thiết bị.</p></div>
+    <div id="toastBanner" class="toast-banner" role="status">
+      <span id="toastText"></span>
+      <button type="button" id="btnCloseToast" class="btn btn-outline" style="padding:4px 10px;font-size:12px;">Đóng</button>
+    </div>
+
+    <!-- TAB 1 -->
+    <section id="tab-1" class="tab-panel is-visible">
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <span class="badge badge-amber">Thời tiết đèo dốc (Open-Meteo) + Tóm tắt AI</span>
+            <h2 class="card-title">Cảnh báo thời tiết &amp; tầm nhìn trước giờ xuất bến</h2>
+          </div>
+          <div class="controls-row">
+            <select id="passSelect">
+              <option value="pha_din">Đèo Pha Đin (QL6 - Thuận Châu)</option>
+              <option value="chieng_dong">Đèo Chiềng Đông (QL6 - Mai Sơn)</option>
+              <option value="moc_chau">Đèo/Dốc Vân Hồ - Mộc Châu (QL6)</option>
+              <option value="ql279">Tuyến đèo QL279 (Mường La)</option>
+              <option value="ql37">Tuyến đèo QL37 (Bắc Yên - Phù Yên)</option>
+            </select>
+            <button type="button" id="btnRefreshWeather" class="btn btn-primary">🔄 Cập nhật</button>
+          </div>
+        </div>
+
+        <div class="grid-4">
+          <div class="metric-box">
+            <div class="metric-label">Nhiệt độ / Gió giật</div>
+            <div id="wTempWind" class="metric-val">Đang tải...</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Lượng mưa hiện tại</div>
+            <div id="wRain" class="metric-val" style="color:#1D4ED8;">Đang tải...</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Tầm nhìn ước tính</div>
+            <div id="wVisibility" class="metric-val" style="color:#B45309;">Đang tải...</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Mức khuyến cáo</div>
+            <div id="wLevel" class="metric-val" style="color:#047857;font-size:15px;">Đang đánh giá...</div>
+          </div>
+        </div>
+
+        <div class="ai-box">
+          <div class="ai-box-header">
+            <span>📋 Gợi ý theo quy tắc: 3 lưu ý xuất bến cho lái xe khách:</span>
+            <button type="button" id="btnRegenWeatherAI" class="btn btn-accent" style="padding:5px 10px;font-size:12px;">Tạo lại tóm tắt</button>
+          </div>
+          <ul id="aiWeatherSummary" style="margin:0;padding-left:20px;font-size:14px;">
+            <li>Đang tổng hợp dữ liệu...</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <span class="badge badge-red">Bản đồ điểm nguy cơ &amp; bất cập hạ tầng (DỮ LIỆU MẪU)</span>
+            <h2 class="card-title">Sơ đồ cảnh báo rủi ro tuyến &amp; Phản ánh hiện trường</h2>
+            <p class="card-sub">Điểm khởi tạo chỉ để minh họa, chưa được xác minh độc lập; không gán nhãn "điểm đen TNGT" khi chưa đủ cơ sở pháp lý.</p>
+          </div>
+          <div class="controls-row">
+            <select id="mapFilterType">
+              <option value="ALL">Tất cả nhóm rủi ro</option>
+              <option value="DEO_SUONG_MU">Đèo dốc / Sương mù</option>
+              <option value="SAT_LO_TRON">Sạt lở / Trơn trượt</option>
+              <option value="BAT_CAP_HA_TANG">Bất cập biển báo / Hạ tầng</option>
+              <option value="DONG_NGUOI_HOC_SINH">Khu vực đông người / Cổng trường</option>
+            </select>
+            <button type="button" id="btnOpenReport" class="btn btn-accent">+ Gửi phản ánh</button>
+          </div>
+        </div>
+
+        <div class="map-layout">
+          <div class="schematic-box">
+            <div class="schematic-top">
+              <span>Sơ đồ tọa độ hành lang tuyến Sơn La (QL6, QL279, QL37, QL4G)</span>
+              <div class="controls-row" style="gap:4px;">
+                <button type="button" id="btnZoomIn" class="btn btn-outline" style="padding:2px 8px;font-size:12px;">+</button>
+                <button type="button" id="btnZoomOut" class="btn btn-outline" style="padding:2px 8px;font-size:12px;">-</button>
+                <button type="button" id="btnZoomReset" class="btn btn-outline" style="padding:2px 8px;font-size:12px;">Đặt lại</button>
+              </div>
+            </div>
+            <svg id="sonlaSchematicSvg" viewBox="0 0 640 330" style="width:100%;height:300px;display:block;background:#1E293B;border-radius:8px;"></svg>
+            <div id="selectedPointBanner" style="margin-top:8px;padding:8px 10px;border-radius:8px;background:#1E293B;font-size:12px;"></div>
+          </div>
+
+          <div class="risk-sidebar">
+            <div style="font-size:13px;font-weight:700;color:#0F2942;margin-bottom:8px;">
+              Điểm mẫu / đã duyệt trong phiên (<span id="verifiedCount">0</span>)
+            </div>
+            <div id="verifiedRiskList"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <h2 class="card-title">Cẩm nang kỹ năng lái xe khách đường đèo Sơn La</h2>
+            <p class="card-sub">Ôn tập nhanh các nguyên tắc an toàn trước khi làm bài đánh giá nhận thức</p>
+          </div>
+          <select id="guideFilter">
+            <option value="ALL">Tất cả chuyên đề</option>
+            <option value="DEO_SUONG_MU">Đổ đèo &amp; Sương mù</option>
+            <option value="PHANH_XE">Kỹ thuật phanh &amp; Trơn trượt</option>
+            <option value="TOC_DO">Tốc độ &amp; Khoảng cách an toàn</option>
+            <option value="THOI_GIAN">Thời gian lái xe &amp; Hành khách</option>
+            <option value="SAT_LO">Phòng tránh sạt lở mùa mưa</option>
+          </select>
+        </div>
+        <div id="guideCards" class="grid-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2 -->
+    <section id="tab-2" class="tab-panel">
+      <div class="card">
+        <h2 class="card-title">Đánh giá nhận thức an toàn giao thông vận tải khách</h2>
+        <p class="card-sub" style="margin-bottom:14px;">Không thu thập CCCD, số điện thoại hay dữ liệu nhạy cảm. Sử dụng mã lái xe tự chọn hoặc ẩn danh.</p>
+
+        <div id="quizSetupBox" class="form-grid">
+          <div>
+            <label for="qCompany" class="field-label">Doanh nghiệp / Nhà xe *</label>
+            <select id="qCompany" class="w-full-input"></select>
+          </div>
+          <div>
+            <label for="qDriverCode" class="field-label">Mã lái xe (ẩn danh / tự chọn) *</label>
+            <input id="qDriverCode" type="text" placeholder="Ví dụ: LX-SL-08" class="w-full-input" />
+          </div>
+          <div>
+            <label for="qRoute" class="field-label">Tuyến hoạt động chính</label>
+            <select id="qRoute" class="w-full-input">
+              <option value="Sơn La - Hà Nội (QL6)">Sơn La - Hà Nội (QL6)</option>
+              <option value="Sơn La - Điện Biên (Đèo Pha Đin)">Sơn La - Điện Biên (Đèo Pha Đin)</option>
+              <option value="Mộc Châu - Hà Nội (QL6)">Mộc Châu - Hà Nội (QL6)</option>
+              <option value="Sơn La - Lai Châu / Lào Cai (QL279)">Sơn La - Lai Châu / Lào Cai (QL279)</option>
+              <option value="Bắc Yên - Phù Yên - Yên Bái (QL37)">Bắc Yên - Phù Yên - Yên Bái (QL37)</option>
+            </select>
+          </div>
+          <div>
+            <label for="qTestType" class="field-label">Loại hình đánh giá</label>
+            <select id="qTestType" class="w-full-input">
+              <option value="Truoc_Tap_Huan">Trước tập huấn / tuyên truyền (Pre-test)</option>
+              <option value="Sau_Tap_Huan">Sau tập huấn / tuyên truyền (Post-test)</option>
+              <option value="Dinh_Ky_Tuan">Kiểm tra nhận thức định kỳ tuần</option>
+            </select>
+          </div>
+          <div class="span-2" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-top:4px;">
+            <label style="display:inline-flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
+              <input id="qShuffle" type="checkbox" checked />
+              <span>Xáo trộn thứ tự câu hỏi tình huống mỗi lượt làm bài</span>
+            </label>
+            <button type="button" id="btnStartQuiz" class="btn btn-primary">Bắt đầu bài đánh giá (8 câu) →</button>
+          </div>
+        </div>
+
+        <div id="quizActiveBox" class="hidden" style="margin-top:14px;">
+          <div style="background:#0F2942;color:#fff;padding:10px 14px;border-radius:10px;font-size:13px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:12px;">
+            <span>Lái xe: <strong id="lblDriver"></strong> | Nhà xe: <strong id="lblCompany"></strong></span>
+            <span>Tổng số: <strong id="lblProgress">8 câu hỏi</strong></span>
+          </div>
+          <div id="questionsContainer"></div>
+          <div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin-top:12px;">
+            <button type="button" id="btnCancelQuiz" class="btn btn-outline">Hủy làm lại</button>
+            <button type="button" id="btnSubmitQuiz" class="btn btn-accent">Nộp bài &amp; Chấm điểm</button>
+          </div>
+        </div>
+
+        <div id="quizResultBox" class="hidden" style="margin-top:16px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:14px;padding:16px;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #E2E8F0;padding-bottom:12px;margin-bottom:12px;">
+            <div>
+              <div style="font-size:11px;font-weight:700;color:#64748B;text-transform:uppercase;">Kết quả đánh giá nhận thức</div>
+              <div style="font-size:28px;font-weight:800;color:#0F2942;"><span id="resScore">0</span> / 100 điểm</div>
+              <div id="resRank" style="display:inline-block;margin-top:4px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;"></div>
+            </div>
+            <button type="button" id="btnNewQuiz" class="btn btn-primary">Làm lượt mới</button>
+          </div>
+          <div style="font-size:13px;font-weight:700;color:#0F2942;">Chủ đề cần củng cố thêm:</div>
+          <div id="resWeakTopics" style="font-size:14px;margin-top:4px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3 -->
+    <section id="tab-3" class="tab-panel">
+      <div class="card">
+        <h2 class="card-title">Phiếu tự kiểm tra an toàn trước giờ xuất bến</h2>
+        <p class="card-sub" style="margin-bottom:14px;">Rà soát nhanh 3 nhóm điều kiện an toàn và nhận khuyến cáo theo đúng tuyến đường sắp chạy.</p>
+
+        <div class="grid-3" style="margin-bottom:14px;">
+          <div>
+            <label for="cCompany" class="field-label">Nhà xe</label>
+            <select id="cCompany" class="w-full-input"></select>
+          </div>
+          <div>
+            <label for="cDriverCode" class="field-label">Mã lái xe (ẩn danh)</label>
+            <input id="cDriverCode" type="text" placeholder="Ví dụ: LX-SL-12" class="w-full-input" />
+          </div>
+          <div>
+            <label for="cRoutePass" class="field-label">Tuyến / Đèo trọng điểm</label>
+            <select id="cRoutePass" class="w-full-input">
+              <option value="QL6 - Đèo Pha Đin">QL6 - Đèo Pha Đin</option>
+              <option value="QL6 - Đèo Chiềng Đông">QL6 - Đèo Chiềng Đông</option>
+              <option value="QL6 - Vân Hồ - Mộc Châu">QL6 - Vân Hồ - Mộc Châu</option>
+              <option value="QL279 - Mường La">QL279 - Mường La</option>
+              <option value="QL37 - Bắc Yên - Phù Yên">QL37 - Bắc Yên - Phù Yên</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="check-row">
+          <input id="chkVehicle" type="checkbox" style="width:18px;height:18px;margin-top:2px;" />
+          <div>
+            <div style="font-weight:700;font-size:14px;color:#0F2942;">1. Kỹ thuật phương tiện: Phanh, lốp, đèn sương mù, gạt mưa, còi &amp; bình chữa cháy</div>
+            <div style="font-size:12px;color:#475569;">Áp suất lốp, độ mòn lốp, phanh hơi/phanh phụ, đèn cốt và đèn sương mù hoạt động tốt.</div>
+          </div>
+        </label>
+
+        <label class="check-row">
+          <input id="chkDriver" type="checkbox" style="width:18px;height:18px;margin-top:2px;" />
+          <div>
+            <div style="font-weight:700;font-size:14px;color:#0F2942;">2. Điều kiện lái xe &amp; hành khách: Tỉnh táo, không rượu bia, đúng số người</div>
+            <div style="font-size:12px;color:#475569;">Đảm bảo nghỉ ngơi, không lái xe liên tục quá 4 giờ, nhắc hành khách thắt dây an toàn.</div>
+          </div>
+        </label>
+
+        <label class="check-row">
+          <input id="chkWeather" type="checkbox" style="width:18px;height:18px;margin-top:2px;" />
+          <div>
+            <div style="font-weight:700;font-size:14px;color:#0F2942;">3. Thông tin tuyến đường: Đã xem cảnh báo sương mù, mưa lớn &amp; điểm rủi ro đã xác minh</div>
+            <div style="font-size:12px;color:#475569;">Nắm rõ các vị trí sạt lở, sửa chữa đường hoặc tầm nhìn hạn chế trên tuyến.</div>
+          </div>
+        </label>
+
+        <button type="button" id="btnSubmitChecklist" class="btn btn-primary">Hoàn tất kiểm tra &amp; Nhận nhắc việc</button>
+
+        <div id="checklistAIResult" class="hidden" style="margin-top:14px;background:#ECFDF5;border:1px solid #A7F3D0;border-radius:12px;padding:14px;">
+          <div style="font-size:11px;font-weight:700;color:#065F46;text-transform:uppercase;margin-bottom:4px;">📋 Nhắc việc theo quy tắc:</div>
+          <p id="checklistAIText" style="margin:0;font-size:14px;color:#0F172A;"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4 -->
+    <section id="tab-4" class="tab-panel">
+      <div class="grid-4" style="margin-bottom:16px;">
+        <div class="metric-box">
+          <div class="metric-label">Tổng lượt đánh giá (gồm mẫu)</div>
+          <div id="statTotalTests" class="metric-val">0</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Điểm nhận thức TB</div>
+          <div id="statAvgScore" class="metric-val" style="color:#047857;">0</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Chênh lệch TB trước/sau (không ghép cặp)</div>
+          <div id="statGain" class="metric-val" style="color:#B45309;">+0 đ</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Phản ánh chờ xác minh</div>
+          <div id="statPendingReports" class="metric-val" style="color:#DC2626;">0</div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:16px;">
+        <div class="card" style="margin-bottom:0;">
+          <h3 style="margin:0 0 10px;font-size:15px;color:#0F2942;">Điểm nhận thức trung bình theo Nhà xe</h3>
+          <div id="companyStatsBars" style="font-size:12px;"></div>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <h3 style="margin:0 0 10px;font-size:15px;color:#0F2942;">Tỷ lệ nắm vững kiến thức theo Chủ đề</h3>
+          <div id="topicStatsBars" style="font-size:12px;"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-header">
+          <h3 style="margin:0;font-size:15px;color:#0F2942;">📊 Phân tích theo quy tắc &amp; Đề xuất tuyên truyền</h3>
+          <button type="button" id="btnGapAnalysis" class="btn btn-primary" style="font-size:12px;padding:7px 12px;">Phân tích dữ liệu</button>
+        </div>
+        <div id="aiGapOutput" style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:12px;font-size:13px;">
+          Bấm "Phân tích dữ liệu" để tổng hợp các nhóm kiến thức lái xe còn dễ trả lời sai.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <h3 style="margin:0;font-size:15px;color:#0F2942;">Kiểm duyệt phản ánh rủi ro &amp; bất cập hạ tầng</h3>
+            <p class="card-sub">Chỉ các tin được bấm "Xác minh lên sơ đồ" mới hiển thị trên Tab 1.</p>
+          </div>
+          <button type="button" id="btnExportCSV" class="btn btn-success" style="font-size:12px;padding:7px 12px;">⬇ Xuất CSV</button>
+        </div>
+        <div id="pendingReportsList"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div><strong>Sơn La BusSafe AI</strong> — Ứng dụng tuyên truyền &amp; đánh giá nhận thức ATGT vận tải khách.</div>
+      <div style="color:#FCD34D;">Lưu ý: Nội dung hỗ trợ tuyên truyền và tự đánh giá nhận thức; cần đối chiếu quy định pháp luật hiện hành.</div>
+    </div>
+  </footer>
+</div>
+
+<!-- MODAL GỬI PHẢN ÁNH -->
+<div id="reportModal" class="modal-backdrop">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 style="margin:0;font-size:16px;color:#0F2942;">Gửi phản ánh rủi ro / bất cập hạ tầng</h3>
+      <button type="button" id="btnCloseReport" class="btn btn-outline" style="padding:4px 9px;">✕</button>
+    </div>
+
+    <div style="display:grid;gap:10px;font-size:13px;">
+      <div>
+        <label for="repType" class="field-label">Nhóm rủi ro / bất cập *</label>
+        <select id="repType" class="w-full-input">
+          <option value="DEO_SUONG_MU">Đèo dốc / Sương mù dày hạn chế tầm nhìn</option>
+          <option value="SAT_LO_TRON">Đất đá sạt lở / Mặt đường trơn trượt</option>
+          <option value="BAT_CAP_HA_TANG">Thiếu / hỏng biển báo, hộ lan, đèn cảnh báo</option>
+          <option value="DONG_NGUOI_HOC_SINH">Khu vực cổng trường / chợ phiên đông người</option>
+        </select>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="repRoute" class="field-label">Tuyến đường *</label>
+          <select id="repRoute" class="w-full-input">
+            <option value="QL6">QL6</option>
+            <option value="QL279">QL279</option>
+            <option value="QL37">QL37</option>
+            <option value="QL4G">QL4G</option>
+            <option value="Tỉnh lộ khác">Tỉnh lộ khác</option>
+          </select>
+        </div>
+        <div>
+          <label for="repKm" class="field-label">Lý trình Km / Địa danh *</label>
+          <input id="repKm" type="text" placeholder="Ví dụ: Km 358 Đèo Pha Đin" class="w-full-input" />
+        </div>
+      </div>
+
+      <div>
+        <label for="repCoords" class="field-label">Tọa độ GPS (Lấy tự động hoặc nhập tay)</label>
+        <div style="display:flex;gap:8px;">
+          <input id="repCoords" type="text" placeholder="21.5642, 103.5589" style="flex:1;" />
+          <button type="button" id="btnGetGPS" class="btn btn-primary" style="font-size:12px;">📍 Lấy GPS</button>
+        </div>
+      </div>
+
+      <div>
+        <label for="repDesc" class="field-label">Mô tả ngắn tình trạng (không ghi thông tin cá nhân)</label>
+        <textarea id="repDesc" rows="2" placeholder="Ví dụ: Sương mù dày, taluy dương có đất đá rơi..." class="w-full-input"></textarea>
+      </div>
+
+      <div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:10px;">
+        <div style="font-size:12px;font-weight:700;color:#92400E;margin-bottom:4px;">💡 Câu hỏi kiểm tra nhanh nhận thức xử lý tình huống:</div>
+        <div id="miniQuizQuestion" style="font-size:12px;font-weight:600;margin-bottom:6px;"></div>
+        <div id="miniQuizOptions"></div>
+        <div id="miniQuizFeedback" class="hidden" style="font-size:12px;font-weight:700;margin-top:6px;"></div>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;border-top:1px solid #E2E8F0;padding-top:12px;">
+      <button type="button" id="btnCancelReport" class="btn btn-outline">Đóng</button>
+      <button type="button" id="btnSubmitReport" class="btn btn-primary">Gửi về hàng chờ xác minh</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CẤU HÌNH AI -->
+<div id="configModal" class="modal-backdrop">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 style="margin:0;font-size:16px;color:#0F2942;">Thông tin về chế độ gợi ý nội bộ</h3>
+      <button type="button" id="btnCloseConfig" class="btn btn-outline" style="padding:4px 9px;">✕</button>
+    </div>
+    <p style="font-size:12px;color:#475569;margin-top:0;">
+      Bản thử nghiệm sử dụng gợi ý dựa trên quy tắc. Không kết nối mô hình Gemini; không nhập khóa API vào trang web công khai.
+    </p>
+    <label for="geminiKeyInput" class="field-label">API Key (đã vô hiệu hóa vì an toàn)</label>
+    <input id="geminiKeyInput" type="password" disabled placeholder="Không lưu khóa API trên trình duyệt" class="w-full-input" />
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+      <button type="button" id="btnCancelConfig" class="btn btn-outline">Đóng</button>
+      <button type="button" id="btnSaveConfig" class="btn btn-primary">Lưu cấu hình</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Lưu trữ an toàn không gây SecurityError trên môi trường hạn chế
+  const memoryStore = {};
+  const safeStorage = {
+    get(key) {
+      try {
+        if (window.localStorage) return window.localStorage.getItem(key);
+      } catch (e) {}
+      return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null;
+    },
+    set(key, val) {
+      try {
+        if (window.localStorage) {
+          window.localStorage.setItem(key, val);
+          return;
+        }
+      } catch (e) {}
+      memoryStore[key] = val;
+    },
+    remove(key) {
+      try {
+        if (window.localStorage) window.localStorage.removeItem(key);
+      } catch (e) {}
+      delete memoryStore[key];
+    }
+  };
+
+  function escapeHtml(v) { const el = document.createElement("span"); el.textContent = String(v); return el.innerHTML; }
+  function showToast(msg) {
+    const banner = document.getElementById("toastBanner");
+    document.getElementById("toastText").textContent = msg;
+    banner.classList.add("is-visible");
+  }
+
+  function hideToast() {
+    document.getElementById("toastBanner").classList.remove("is-visible");
+  }
+
+  const PASS_LOCATIONS = {
+    pha_din: { name: "Đèo Pha Đin (QL6 - Thuận Châu)", lat: 21.5642, lon: 103.5589 },
+    chieng_dong: { name: "Đèo Chiềng Đông (QL6 - Mai Sơn)", lat: 21.3485, lon: 103.7840 },
+    moc_chau: { name: "Đèo/Dốc Vân Hồ - Mộc Châu (QL6)", lat: 20.7615, lon: 104.8640 },
+    ql279: { name: "Tuyến đèo QL279 (Mường La)", lat: 21.5310, lon: 104.0450 },
+    ql37: { name: "Tuyến đèo QL37 (Bắc Yên - Phù Yên)", lat: 21.2420, lon: 104.4280 }
+  };
+
+  const COMPANIES = [
+    { ma: "NX-SL-01", ten: "Công ty Vận tải Khách Sơn La (Tuyến QL6)" },
+    { ma: "NX-SL-02", ten: "HTX Vận tải Mộc Châu - Hà Nội" },
+    { ma: "NX-SL-03", ten: "Nhà xe Liên tỉnh Thuận Châu - Điện Biên" },
+    { ma: "NX-SL-04", ten: "HTX Vận tải Phù Yên - Bắc Yên (QL37)" }
+  ];
+
+  const GUIDES = [
+    { topic: "DEO_SUONG_MU", title: "1. Đổ đèo bằng số thấp, kết hợp phanh động cơ", desc: "Trên các đèo dài như Pha Đin, Chiềng Đông, tuyệt đối không về số N (mo) hoặc cắt côn thả trôi. Chọn số thấp tương ứng độ dốc để hãm tốc bằng động cơ." },
+    { topic: "PHANH_XE", title: "2. Không rà phanh liên tục gây cháy/mất phanh", desc: "Rà phanh kéo dài làm má phanh quá nhiệt, mất tác dụng đột ngột. Nên phanh dứt khoát theo nhịp để giảm tốc rồi nhả cho hệ thống phanh tản nhiệt." },
+    { topic: "DEO_SUONG_MU", title: "3. Bật đèn sương mù & đèn chiếu gần (cốt)", desc: "Khi gặp sương mù dày trên đèo, không bật đèn pha chiếu xa vì ánh sáng phản xạ ngược vào màn sương gây lóa mắt người lái." },
+    { topic: "TOC_DO", title: "4. Giữ khoảng cách an toàn & không vượt ẩu tại cua", desc: "Mặt đường vùng cao thường ẩm ướt, trơn trượt. Tăng gấp đôi khoảng cách an toàn và tuyệt đối không lấn làn vượt xe ở đoạn cua khuất tầm nhìn." },
+    { topic: "THOI_GIAN", title: "5. Tuân thủ thời gian lái xe & kiểm soát hành khách", desc: "Không lái xe liên tục quá 4 giờ; nhắc hành khách thắt dây an toàn, không chở quá số người quy định và chằng buộc chắc hành lý dưới hầm xe." },
+    { topic: "SAT_LO", title: "6. Chủ động phòng tránh sạt lở taluy mùa mưa", desc: "Khi mưa lớn kéo dài, quan sát kỹ vách taluy dương, không dừng đỗ xe dưới chân dốc đất đá bở rời hoặc cố vượt qua đoạn nước chảy xiết." }
+  ];
+
+  const QUESTION_BANK = [
+    { id: "Q1", topic: "Đèo & sương mù", q: "Khi điều khiển xe khách đổ đèo Pha Đin gặp sương mù dày đặc (tầm nhìn dưới 50m), lái xe nên bật loại đèn nào?", opts: ["Đèn chiếu xa (pha) để nhìn xa hơn", "Đèn chiếu gần (cốt) kết hợp đèn sương mù và đèn cảnh báo khi cần", "Tắt bớt đèn để đỡ chói màn sương", "Chỉ bật đèn kích thước"], ans: 1, exp: "Ánh sáng đèn pha chiếu xa gặp hạt sương sẽ phản xạ ngược làm lóa mắt lái xe. Cần dùng đèn chiếu gần và đèn sương mù." },
+    { id: "Q2", topic: "Phanh & trơn trượt", q: "Kỹ thuật sử dụng phanh nào an toàn nhất cho xe khách giường nằm khi xuống dốc đèo dài?", opts: ["Về số mo (N) và rà phanh liên tục", "Đi số thấp kết hợp phanh động cơ/phanh phụ, nhấp nhả phanh dứt khoát theo nhịp", "Tắt máy để tiết kiệm nhiên liệu", "Chỉ dùng phanh tay hỗ trợ"], ans: 1, exp: "Đi số thấp tận dụng lực hãm của động cơ giúp giảm tải cho phanh chính, tránh hiện tượng mất phanh do quá nhiệt." },
+    { id: "Q3", topic: "Tốc độ & khoảng cách", q: "Trên đường đèo quanh co có biển báo nguy hiểm và mặt đường trơn ướt, lái xe khách phải xử lý thế nào?", opts: ["Giữ nguyên tốc độ tối đa cho phép trên biển báo tuyến", "Giảm tốc độ thấp hơn mức tối đa để làm chủ tay lái và tăng khoảng cách an toàn", "Bám sát xe tải phía trước để đi theo vệt bánh", "Bấm còi liên tục và vượt nhanh qua cua"], ans: 1, exp: "Người lái xe phải giảm tốc độ đến mức an toàn khi qua đoạn đường vòng, đèo dốc, tầm nhìn hạn chế hoặc mặt đường trơn trượt." },
+    { id: "Q4", topic: "Thời gian lái xe & hành khách", q: "Theo quy định về thời gian làm việc của người lái xe ô tô kinh doanh vận tải, thời gian lái xe liên tục không được quá bao nhiêu giờ?", opts: ["Không quá 3 giờ", "Không quá 4 giờ", "Không quá 5 giờ", "Không quá 6 giờ"], ans: 1, exp: "Lái xe kinh doanh vận tải không được lái xe liên tục quá 4 giờ để phòng ngừa mệt mỏi, buồn ngủ trên đường dài." },
+    { id: "Q5", topic: "Sạt lở & mưa lũ", q: "Khi phát hiện phía trước có đất đá từ taluy dương đang rơi lác đác và nước đục chảy tràn mặt đường đèo, lái xe cần làm gì?", opts: ["Tăng ga vượt nhanh qua trước khi sạt lớn", "Dừng xe ở vị trí rộng, an toàn cách xa chân taluy, bật cảnh báo và thông báo cho lực lượng chức năng", "Đỗ xe sát vách núi để tránh nước", "Cho hành khách xuống đi bộ qua đoạn sạt"], ans: 1, exp: "Không liều lĩnh vượt qua điểm có dấu hiệu sạt lở hoặc đỗ xe ngay dưới chân taluy nguy hiểm." },
+    { id: "Q6", topic: "Đèo & sương mù", q: "Tại khúc cua tay áo khuất tầm nhìn trên QL6, xe khách đi ngược chiều đang lên dốc gặp xe xuống dốc cùng lúc thì ưu tiên thế nào?", opts: ["Xe xuống dốc được ưu tiên đi trước", "Xe đang lên dốc được nhường đường (trừ khi có nơi tránh thuận lợi hơn ở phía xe lên dốc)", "Xe nào to hơn thì đi trước", "Cả hai xe cùng lách qua"], ans: 1, exp: "Trên đường dốc hẹp, xe xuống dốc phải nhường đường cho xe đang lên dốc." },
+    { id: "Q7", topic: "Thời gian lái xe & hành khách", q: "Trước khi xe khách liên tỉnh xuất bến, trách nhiệm quan trọng đối với hành khách là gì?", opts: ["Chỉ cần thu đủ vé", "Hướng dẫn và nhắc nhở hành khách thắt dây an toàn tại vị trí ngồi/giường nằm", "Cho phép hành khách đứng ở lối đi nếu hết chỗ", "Không cần kiểm tra cửa thoát hiểm"], ans: 1, exp: "Thắt dây an toàn giúp giảm thiểu chấn thương nghiêm trọng cho hành khách khi xe phanh gấp hoặc xảy ra sự cố trên đường đèo." },
+    { id: "Q8", topic: "Phanh & trơn trượt", q: "Khi xe khách đang đổ đèo phát hiện bàn đạp phanh có dấu hiệu hụt hơi / giảm hiệu lực, thao tác ưu tiên đầu tiên là gì?", opts: ["Đạp côn và kéo phanh tay hết cỡ ngay lập tức", "Bình tĩnh về số thấp dần để hãm bằng động cơ, bật đèn cảnh báo và tìm đường lánh nạn/vách taluy dương an toàn", "Tắt khóa điện ngay lập tức", "Đánh lái sang làn ngược chiều"], ans: 1, exp: "Không tắt khóa điện (sẽ khóa vô lăng và mất trợ lực lái); cần dồn về số thấp để giảm tốc và hướng vào đường cứu nạn nếu có." }
+  ];
+
+  const RISK_MINI_QUIZZES = {
+    DEO_SUONG_MU: {
+      q: "Khi gặp sương mù dày trên đèo, hành động nào đúng nhất?",
+      opts: ["Bật đèn pha chiếu xa", "Bật đèn cốt + đèn sương mù, giảm tốc độ, giữ khoảng cách", "Bám sát đuôi xe trước"],
+      ans: 1
+    },
+    SAT_LO_TRON: {
+      q: "Gặp đoạn đường có dấu hiệu sạt lở taluy khi mưa lớn, lái xe nên làm gì?",
+      opts: ["Tăng ga vượt nhanh", "Dừng tại vị trí an toàn cách xa taluy và báo cảnh báo", "Đỗ sát vách núi chờ mưa ngớt"],
+      ans: 1
+    },
+    BAT_CAP_HA_TANG: {
+      q: "Khi thấy đoạn đường đèo thiếu biển báo hoặc hộ lan hư hỏng, người lái xe cần xử lý thế nào?",
+      opts: ["Chủ động giảm tốc độ, quan sát kỹ và phản ánh vị trí để cảnh báo xe sau", "Chạy bình thường như đường thẳng", "Dừng giữa đường chụp ảnh gây cản trở"],
+      ans: 0
+    },
+    DONG_NGUOI_HOC_SINH: {
+      q: "Qua khu vực cổng trường hoặc chợ phiên vùng cao giờ cao điểm, lái xe khách cần chú ý gì?",
+      opts: ["Giảm tốc độ, quan sát hai bên lề đường và sẵn sàng phanh", "Bấm còi hơi liên tục để dẹp đường", "Vượt các xe đi chậm phía trước"],
+      ans: 0
+    }
+  };
+
+  let riskReports = [
+    { id: "RP-01", type: "DEO_SUONG_MU", typeLabel: "Đèo dốc / Sương mù", route: "QL6", km: "Km 358 - Đèo Pha Đin", lat: 21.5642, lon: 103.5589, desc: "Thường xuyên có sương mù dày vào sáng sớm và chiều tối, tầm nhìn dưới 50m.", status: "Da_Xac_Minh" },
+    { id: "RP-02", type: "SAT_LO_TRON", typeLabel: "Sạt lở / Trơn trượt", route: "QL6", km: "Km 312 - Đèo Chiềng Đông", lat: 21.3485, lon: 103.7840, desc: "Taluy dương có nguy cơ sạt trượt khi mưa lớn kéo dài, mặt đường cua dốc trơn.", status: "Da_Xac_Minh" },
+    { id: "RP-03", type: "BAT_CAP_HA_TANG", typeLabel: "Bất cập biển báo / Hạ tầng", route: "QL37", km: "Km 418 - Bắc Yên", lat: 21.2420, lon: 104.4280, desc: "Gương cầu lồi tại khúc cua khuất tầm nhìn bị mờ, cần vệ sinh/bổ sung phản quang.", status: "Da_Xac_Minh" },
+    { id: "RP-04", type: "DONG_NGUOI_HOC_SINH", typeLabel: "Khu vực đông người / Cổng trường", route: "QL6", km: "Km 192 - Mộc Châu", lat: 20.8280, lon: 104.6750, desc: "Mật độ học sinh đi xe đạp điện cao vào khung giờ cao điểm.", status: "Da_Xac_Minh" },
+    { id: "RP-05", type: "SAT_LO_TRON", typeLabel: "Sạt lở / Trơn trượt", route: "QL279", km: "Km 84 - Mường La", lat: 21.5310, lon: 104.0450, desc: "Đất đá nhỏ rơi ven lề sau mưa đêm, đề nghị xác minh cắm cảnh báo tạm.", status: "Cho_Duyet" }
+  ];
+
+  let assessmentResults = [
+    { time: "2026-12-10", company: "NX-SL-01", driver: "LX-01", route: "Sơn La - Hà Nội (QL6)", type: "Truoc_Tap_Huan", score: 62.5, weakTopics: ["Đèo & sương mù", "Phanh & trơn trượt"] },
+    { time: "2026-12-11", company: "NX-SL-01", driver: "LX-01", route: "Sơn La - Hà Nội (QL6)", type: "Sau_Tap_Huan", score: 87.5, weakTopics: ["Sạt lở & mưa lũ"] },
+    { time: "2026-12-12", company: "NX-SL-02", driver: "LX-04", route: "Mộc Châu - Hà Nội (QL6)", type: "Sau_Tap_Huan", score: 87.5, weakTopics: ["Đèo & sương mù"] },
+    { time: "2026-12-13", company: "NX-SL-03", driver: "LX-09", route: "Sơn La - Điện Biên", type: "Truoc_Tap_Huan", score: 50.0, weakTopics: ["Đèo & sương mù", "Phanh & trơn trượt", "Sạt lở & mưa lũ"] },
+    { time: "2026-12-13", company: "NX-SL-04", driver: "LX-02", route: "Bắc Yên - Phù Yên (QL37)", type: "Dinh_Ky_Tuan", score: 75.0, weakTopics: ["Phanh & trơn trượt", "Tốc độ & khoảng cách"] }
+  ];
+
+  let currentWeatherData = { location: "Đèo Pha Đin (QL6 - Thuận Châu)", temp: 16.5, rain: 2.0, visibility: 400, wind: 16 };
+  let activeQuizQuestions = [];
+  let userAnswers = {};
+  let schematicScale = 1;
+  let selectedRiskId = "RP-01";
+
+  function switchTab(num) {
+    for (let i = 1; i <= 4; i++) {
+      const panel = document.getElementById("tab-" + i);
+      const btn = document.getElementById("tab-btn-" + i);
+      if (panel) panel.classList.toggle("is-visible", i === num);
+      if (btn) btn.classList.toggle("is-active", i === num);
+    }
+    if (num === 4) {
+      renderStats();
+    }
+  }
+
+  function populateSelects() {
+    const html = COMPANIES.map(c => `<option value="${c.ma}">${c.ten} (${c.ma})</option>`).join("");
+    document.getElementById("qCompany").innerHTML = html;
+    document.getElementById("cCompany").innerHTML = html;
+  }
+
+  function fetchPassWeather() {
+    const key = document.getElementById("passSelect").value;
+    const loc = PASS_LOCATIONS[key] || PASS_LOCATIONS.pha_din;
+    document.getElementById("wTempWind").textContent = "Đang tải...";
+    document.getElementById("wRain").textContent = "Đang tải...";
+    document.getElementById("wVisibility").textContent = "Đang tải...";
+
+    if (typeof fetch !== "function") {
+      showWeatherUnavailable();
+      return;
+    }
+
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&current=temperature_2m,precipitation,visibility,wind_gusts_10m&timezone=Asia%2FBangkok`;
+    fetch(url)
+      .then(res => { if (!res.ok) throw Error("HTTP " + res.status); return res.json(); })
+      .then(data => {
+        const cur = data && data.current ? data.current : {};
+        if (![cur.temperature_2m,cur.precipitation,cur.visibility,cur.wind_gusts_10m].every(v => typeof v === "number" && Number.isFinite(v))) throw Error("Dữ liệu thời tiết thiếu");
+        applyWeatherView({
+          location: loc.name,
+          temp: typeof cur.temperature_2m === "number" ? cur.temperature_2m : 17,
+          rain: typeof cur.precipitation === "number" ? cur.precipitation : 0,
+          visibility: typeof cur.visibility === "number" ? cur.visibility : 6000,
+          wind: typeof cur.wind_gusts_10m === "number" ? cur.wind_gusts_10m : 12
+        });
+      })
+      .catch(() => {
+        showWeatherUnavailable();
+      });
+  }
+
+  function showWeatherUnavailable() {
+    currentWeatherData = null;
+    for (const id of ["wTempWind","wRain","wVisibility"]) document.getElementById(id).textContent = "Không có dữ liệu";
+    document.getElementById("wLevel").textContent = "CHƯA XÁC ĐỊNH";
+    document.getElementById("wLevel").style.color = "#991B1B";
+    document.getElementById("aiWeatherSummary").textContent = "Không tải được dữ liệu thời tiết. Hãy kiểm tra nguồn tin chính thức trước chuyến đi.";
+  }
+  function applyWeatherView(w) {
+    currentWeatherData = w;
+    document.getElementById("wTempWind").textContent = `${w.temp}°C / Gió ${w.wind} km/h`;
+    document.getElementById("wRain").textContent = `${w.rain} mm/h`;
+    document.getElementById("wVisibility").textContent = `${w.visibility} m`;
+
+    const levelEl = document.getElementById("wLevel");
+    if (w.visibility < 250 || w.rain >= 15) {
+      levelEl.textContent = "CẢNH BÁO CAO";
+      levelEl.style.color = "#DC2626";
+    } else if (w.visibility < 1000 || w.rain > 0) {
+      levelEl.textContent = "LƯU Ý ĐÈO / MƯA";
+      levelEl.style.color = "#B45309";
+    } else {
+      levelEl.textContent = "THUẬN LỢI";
+      levelEl.style.color = "#047857";
+    }
+    generateWeatherAISummary();
+  }
+
+  function generateWeatherAISummary() {
+    const ul = document.getElementById("aiWeatherSummary");
+    const w = currentWeatherData;
+    if (!w) { showWeatherUnavailable(); return; }
+    const tip1 = w.visibility < 500
+      ? `Khu vực ${w.location} tầm nhìn hạn chế (${w.visibility}m): bật đèn chiếu gần (cốt) và đèn sương mù, không bật đèn pha chiếu xa.`
+      : `Khu vực ${w.location} tầm nhìn ${w.visibility}m: giữ tốc độ hợp lý và quan sát kỹ khúc cua khuất tầm nhìn.`;
+    const tip2 = w.rain > 0
+      ? `Có mưa (${w.rain}mm/h) làm đường trơn trượt: tăng gấp đôi khoảng cách an toàn và kiểm tra độ bám lốp trước khi chạy.`
+      : `Mặt đường khô ráo (${w.temp}°C): ưu tiên đổ đèo bằng số thấp, không rà phanh liên tục gây quá nhiệt phanh.`;
+    const tip3 = "Nhắc hành khách thắt dây an toàn, không lái xe liên tục quá 4 giờ và theo dõi các điểm rủi ro đã xác minh trên sơ đồ tuyến.";
+    ul.innerHTML = `<li>${tip1}</li><li>${tip2}</li><li>${tip3}</li>`;
+  }
+
+  function zoomSchematic(factor) {
+    schematicScale = Math.min(2.1, Math.max(0.85, schematicScale * factor));
+    renderRiskMapAndList();
+  }
+
+  function resetSchematic() {
+    schematicScale = 1;
+    renderRiskMapAndList();
+  }
+
+  function selectRiskPoint(id) {
+    selectedRiskId = id;
+    renderRiskMapAndList();
+  }
+
+  function renderRiskMapAndList() {
+    const filter = document.getElementById("mapFilterType").value;
+    const verified = riskReports.filter(r => r.status === "Da_Xac_Minh" && (filter === "ALL" || r.type === filter));
+    document.getElementById("verifiedCount").textContent = String(verified.length);
+
+    const listEl = document.getElementById("verifiedRiskList");
+    listEl.innerHTML = verified.map(r => {
+      const sel = r.id === selectedRiskId ? "selected" : "";
+      return `
+        <div class="risk-item ${sel}" data-risk-id="${r.id}">
+          <div style="display:flex;justify-content:space-between;gap:6px;font-weight:700;color:#0F2942;">
+            <span>${escapeHtml(r.route)} • ${escapeHtml(r.km)}</span>
+            <span style="background:#FEF3C7;color:#92400E;padding:1px 6px;border-radius:6px;">${escapeHtml(r.typeLabel)}</span>
+          </div>
+          <div style="color:#475569;margin-top:4px;">${escapeHtml(r.desc)}</div>
+        </div>
+      `;
+    }).join("");
+
+    listEl.querySelectorAll("[data-risk-id]").forEach(el => {
+      el.addEventListener("click", () => selectRiskPoint(el.getAttribute("data-risk-id")));
+    });
+
+    const selectedObj = verified.find(r => r.id === selectedRiskId) || verified[0];
+    const banner = document.getElementById("selectedPointBanner");
+    if (selectedObj) {
+      banner.innerHTML = `<strong style="color:#FCD34D;">[${selectedObj.route} • ${selectedObj.km}]</strong> (${selectedObj.typeLabel}): ${selectedObj.desc}`;
+    } else {
+      banner.textContent = "Không có điểm cảnh báo nào thuộc nhóm lọc đang chọn.";
+    }
+
+    const svg = document.getElementById("sonlaSchematicSvg");
+    const mapX = lon => ((lon - 103.3) / (105.0 - 103.3)) * 560 + 40;
+    const mapY = lat => 295 - ((lat - 20.6) / (21.8 - 20.6)) * 260;
+
+    let svgHtml = `<g transform="translate(320,165) scale(${schematicScale}) translate(-320,-165)">`;
+    for (let gx = 80; gx <= 560; gx += 120) {
+      svgHtml += `<line x1="${gx}" y1="20" x2="${gx}" y2="310" stroke="#334155" stroke-dasharray="4" />`;
+    }
+    for (let gy = 50; gy <= 290; gy += 60) {
+      svgHtml += `<line x1="30" y1="${gy}" x2="610" y2="${gy}" stroke="#334155" stroke-dasharray="4" />`;
+    }
+
+    svgHtml += `<polyline points="${mapX(104.86)},${mapY(20.76)} ${mapX(104.67)},${mapY(20.83)} ${mapX(104.30)},${mapY(21.05)} ${mapX(103.91)},${mapY(21.32)} ${mapX(103.78)},${mapY(21.35)} ${mapX(103.56)},${mapY(21.56)}" fill="none" stroke="#F59E0B" stroke-width="4" />`;
+    svgHtml += `<polyline points="${mapX(104.15)},${mapY(21.18)} ${mapX(104.43)},${mapY(21.24)} ${mapX(104.65)},${mapY(21.26)}" fill="none" stroke="#38BDF8" stroke-width="3" />`;
+    svgHtml += `<polyline points="${mapX(103.91)},${mapY(21.32)} ${mapX(104.05)},${mapY(21.53)} ${mapX(104.18)},${mapY(21.65)}" fill="none" stroke="#34D399" stroke-width="3" />`;
+    svgHtml += `<polyline points="${mapX(103.91)},${mapY(21.32)} ${mapX(103.74)},${mapY(21.06)} ${mapX(103.60)},${mapY(20.92)}" fill="none" stroke="#A78BFA" stroke-width="2.5" stroke-dasharray="5,3" />`;
+
+    svgHtml += `<text x="${mapX(104.86) - 40}" y="${mapY(20.76) + 15}" fill="#FDE68A" font-size="10" font-weight="bold">QL6: Mộc Châu</text>`;
+    svgHtml += `<text x="${mapX(103.91) - 20}" y="${mapY(21.32) + 15}" fill="#E2E8F0" font-size="10" font-weight="bold">TP. Sơn La</text>`;
+    svgHtml += `<text x="${mapX(103.56) - 20}" y="${mapY(21.56) - 12}" fill="#FDE68A" font-size="10" font-weight="bold">QL6: Pha Đin</text>`;
+
+    verified.forEach(r => {
+      const cx = mapX(r.lon);
+      const cy = mapY(r.lat);
+      const active = r.id === (selectedObj && selectedObj.id);
+      svgHtml += `<circle cx="${cx}" cy="${cy}" r="${active ? 10 : 7}" fill="#EF4444" stroke="#FEF08A" stroke-width="2" />`;
+      svgHtml += `<text x="${cx + 11}" y="${cy + 4}" fill="#FFFFFF" font-size="10" font-weight="bold">${escapeHtml(r.route)}: ${escapeHtml(r.km)}</text>`;
+    });
+
+    svgHtml += `</g>`;
+    svg.innerHTML = svgHtml;
+  }
+
+  function renderGuides() {
+    const filter = document.getElementById("guideFilter").value;
+    const list = GUIDES.filter(g => filter === "ALL" || g.topic === filter);
+    document.getElementById("guideCards").innerHTML = list.map(g => `
+      <div class="guide-card">
+        <h3 class="guide-title">${g.title}</h3>
+        <p class="guide-desc">${g.desc}</p>
+      </div>
+    `).join("");
+  }
+
+  function startAssessment() {
+    const driver = document.getElementById("qDriverCode").value.trim() || "LX-AN-DANH";
+    const companyCode = document.getElementById("qCompany").value;
+    const comp = COMPANIES.find(c => c.ma === companyCode);
+
+    document.getElementById("lblDriver").textContent = driver;
+    document.getElementById("lblCompany").textContent = comp ? comp.ten : companyCode;
+
+    const shuffle = document.getElementById("qShuffle").checked;
+    activeQuizQuestions = shuffle ? [...QUESTION_BANK].sort(() => Math.random() - 0.5) : [...QUESTION_BANK];
+    userAnswers = {};
+    document.getElementById("lblProgress").textContent = `${activeQuizQuestions.length} câu hỏi`;
+
+    const container = document.getElementById("questionsContainer");
+    container.innerHTML = activeQuizQuestions.map((item, idx) => `
+      <div class="quiz-card">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:#64748B;margin-bottom:4px;">
+          <span>Câu ${idx + 1} / ${activeQuizQuestions.length}</span>
+          <strong style="color:#0F2942;">${item.topic}</strong>
+        </div>
+        <div style="font-weight:700;font-size:14px;margin-bottom:10px;">${item.q}</div>
+        ${item.opts.map((opt, oIdx) => `
+          <label class="opt-label">
+            <input type="radio" name="q_${idx}" value="${oIdx}" />
+            <span>${opt}</span>
+          </label>
+        `).join("")}
+        <div id="exp_${idx}" class="feedback-box hidden"></div>
+      </div>
+    `).join("");
+
+    container.querySelectorAll('input[type="radio"]').forEach(radio => {
+      radio.addEventListener("change", () => {
+        const qIdx = Number(radio.name.split("_")[1]);
+        const oIdx = Number(radio.value);
+        selectQuizOption(qIdx, oIdx);
+      });
+    });
+
+    document.getElementById("quizSetupBox").classList.add("hidden");
+    document.getElementById("quizResultBox").classList.add("hidden");
+    document.getElementById("quizActiveBox").classList.remove("hidden");
+  }
+
+  function selectQuizOption(qIdx, oIdx) {
+    userAnswers[qIdx] = oIdx;
+    const item = activeQuizQuestions[qIdx];
+    const expEl = document.getElementById("exp_" + qIdx);
+    expEl.classList.remove("hidden");
+    if (oIdx === item.ans) {
+      expEl.className = "feedback-box feedback-ok";
+      expEl.innerHTML = `<strong>✅ Chính xác!</strong> ${item.exp}`;
+    } else {
+      expEl.className = "feedback-box feedback-warn";
+      expEl.innerHTML = `<strong>⚠️ Chưa đúng.</strong> Đáp án chuẩn: <em>${item.opts[item.ans]}</em>. ${item.exp}`;
+    }
+  }
+
+  function submitAssessment() {
+    if (Object.keys(userAnswers).length < activeQuizQuestions.length) {
+      showToast("Vui lòng chọn đáp án cho đủ 8 câu hỏi trước khi nộp bài.");
+      return;
+    }
+
+    let correct = 0;
+    const weakSet = new Set();
+    activeQuizQuestions.forEach((item, idx) => {
+      if (userAnswers[idx] === item.ans) correct++;
+      else weakSet.add(item.topic);
+    });
+
+    const score = Math.round((correct / activeQuizQuestions.length) * 1000) / 10;
+    const weakTopics = Array.from(weakSet);
+
+    assessmentResults.push({
+      time: new Date().toISOString().slice(0, 10),
+      company: document.getElementById("qCompany").value,
+      driver: document.getElementById("qDriverCode").value.trim() || "LX-AN-DANH",
+      route: document.getElementById("qRoute").value,
+      type: document.getElementById("qTestType").value,
+      score,
+      weakTopics
+    });
+
+    document.getElementById("resScore").textContent = String(score);
+    const rankEl = document.getElementById("resRank");
+    if (score >= 85) {
+      rankEl.textContent = "Mức nhận thức: TỐT";
+      rankEl.style.backgroundColor = "#D1FAE5";
+      rankEl.style.color = "#065F46";
+    } else if (score >= 70) {
+      rankEl.textContent = "Mức nhận thức: ĐẠT";
+      rankEl.style.backgroundColor = "#FEF3C7";
+      rankEl.style.color = "#92400E";
+    } else {
+      rankEl.textContent = "Mức nhận thức: CẦN BỒI DƯỠNG THÊM";
+      rankEl.style.backgroundColor = "#FEE2E2";
+      rankEl.style.color = "#991B1B";
+    }
+
+    document.getElementById("resWeakTopics").textContent = weakTopics.length
+      ? weakTopics.join(", ")
+      : "Không có chủ đề sai — Nắm vững toàn bộ nội dung.";
+
+    document.getElementById("quizActiveBox").classList.add("hidden");
+    document.getElementById("quizResultBox").classList.remove("hidden");
+    renderStats();
+  }
+
+  function resetQuiz() {
+    document.getElementById("quizActiveBox").classList.add("hidden");
+    document.getElementById("quizResultBox").classList.add("hidden");
+    document.getElementById("quizSetupBox").classList.remove("hidden");
+  }
+
+  function submitChecklist() {
+    const v = document.getElementById("chkVehicle").checked;
+    const d = document.getElementById("chkDriver").checked;
+    const w = document.getElementById("chkWeather").checked;
+
+    if (!v || !d || !w) {
+      showToast("Vui lòng tích chọn đầy đủ cả 3 nhóm hạng mục kiểm tra trước khi xuất bến.");
+      return;
+    }
+
+    const routePass = document.getElementById("cRoutePass").value;
+    const related = riskReports.find(r => r.status === "Da_Xac_Minh" && routePass.includes(r.route));
+    const extra = related ? ` Lưu ý điểm đã xác minh tại ${related.km} (${related.desc}).` : "";
+
+    document.getElementById("checklistAIText").textContent =
+      `Tuyến ${routePass}: đã xác nhận 3 hạng mục xuất bến. Đổ đèo bằng số thấp kết hợp phanh động cơ, bật đèn cốt/đèn sương mù khi tầm nhìn giảm và không lái xe liên tục quá 4 giờ.${extra}`;
+    document.getElementById("checklistAIResult").classList.remove("hidden");
+  }
+
+  function renderStats() {
+    const total = assessmentResults.length;
+    const avg = total ? (assessmentResults.reduce((s, r) => s + r.score, 0) / total).toFixed(1) : "0";
+    const pre = assessmentResults.filter(r => r.type === "Truoc_Tap_Huan");
+    const post = assessmentResults.filter(r => r.type === "Sau_Tap_Huan");
+    const preAvg = pre.length ? pre.reduce((s, r) => s + r.score, 0) / pre.length : 0;
+    const postAvg = post.length ? post.reduce((s, r) => s + r.score, 0) / post.length : 0;
+    const gain = pre.length && post.length ? (postAvg - preAvg).toFixed(1) : null;
+    const pending = riskReports.filter(r => r.status === "Cho_Duyet");
+
+    document.getElementById("statTotalTests").textContent = String(total);
+    document.getElementById("statAvgScore").textContent = `${avg} / 100`;
+    document.getElementById("statGain").textContent = gain === null ? "Chưa đủ dữ liệu" : `${Number(gain) >= 0 ? "+" : ""}${gain} đ`;
+    document.getElementById("statPendingReports").textContent = String(pending.length);
+
+    document.getElementById("companyStatsBars").innerHTML = COMPANIES.map(c => {
+      const items = assessmentResults.filter(r => r.company === c.ma);
+      const cAvg = items.length ? Math.round(items.reduce((s, r) => s + r.score, 0) / items.length) : 0;
+      return `
+        <div>
+          <div style="display:flex;justify-content:space-between;font-weight:600;">
+            <span>${c.ten} (${items.length} lượt)</span>
+            <span>${cAvg}/100</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" style="width:${cAvg}%;"></div></div>
+        </div>
+      `;
+    }).join("");
+
+    const topics = ["Đèo & sương mù", "Phanh & trơn trượt", "Tốc độ & khoảng cách", "Thời gian lái xe & hành khách", "Sạt lở & mưa lũ"];
+    document.getElementById("topicStatsBars").innerHTML = topics.map(t => {
+      const wrong = assessmentResults.filter(r => r.weakTopics.includes(t)).length;
+      const mastery = total ? Math.max(0, Math.round(((total - wrong) / total) * 100)) : 100;
+      return `
+        <div>
+          <div style="display:flex;justify-content:space-between;font-weight:600;">
+            <span>${t}</span>
+            <span>${mastery}% đạt</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill green" style="width:${mastery}%;"></div></div>
+        </div>
+      `;
+    }).join("");
+
+    const pendingEl = document.getElementById("pendingReportsList");
+    if (!pending.length) {
+      pendingEl.innerHTML = `<div style="padding:10px;background:#F8FAFC;border-radius:10px;color:#64748B;">Không có phản ánh mới chờ kiểm duyệt.</div>`;
+    } else {
+      pendingEl.innerHTML = pending.map(r => `
+        <div style="padding:10px;border-radius:10px;border:1px solid #FDE68A;background:#FFFBEB;margin-bottom:8px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;">
+          <div>
+            <strong>[${r.id}] ${escapeHtml(r.route)} - ${escapeHtml(r.km)}</strong> (${escapeHtml(r.typeLabel)})<br>
+            <span>${escapeHtml(r.desc)}</span>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-success" data-approve="${r.id}" style="padding:5px 10px;font-size:12px;">✓ Xác minh</button>
+            <button type="button" class="btn btn-outline" data-reject="${r.id}" style="padding:5px 10px;font-size:12px;">Loại bỏ</button>
+          </div>
+        </div>
+      `).join("");
+
+      pendingEl.querySelectorAll("[data-approve]").forEach(b => {
+        b.addEventListener("click", () => {
+          const item = riskReports.find(x => x.id === b.getAttribute("data-approve"));
+          if (item) {
+            item.status = "Da_Xac_Minh";
+            selectedRiskId = item.id;
+            renderRiskMapAndList();
+            renderStats();
+            showToast(`Đã xác minh ${item.id} và đưa lên sơ đồ tuyến.`);
+          }
+        });
+      });
+
+      pendingEl.querySelectorAll("[data-reject]").forEach(b => {
+        b.addEventListener("click", () => {
+          riskReports = riskReports.filter(x => x.id !== b.getAttribute("data-reject"));
+          renderStats();
+        });
+      });
+    }
+  }
+
+  function generateGapAnalysisAI() {
+    const counts = {};
+    assessmentResults.forEach(r => r.weakTopics.forEach(t => counts[t] = (counts[t] || 0) + 1));
+    const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+    const out = document.getElementById("aiGapOutput");
+
+    if (!sorted.length) {
+      out.textContent = "Các lượt đánh giá hiện tại đều đạt kết quả tốt ở tất cả chuyên đề.";
+      return;
+    }
+
+    const topWeak = sorted.slice(0, 2).map(([t, c]) => `${t} (${c} lượt còn nhầm)`).join(" và ");
+    out.innerHTML = `• Các nhóm nội dung cần ưu tiên ôn tập: <strong>${topWeak}</strong>.<br>• Khuyến nghị: tăng cường tình huống thực hành đổ đèo số thấp, bật đèn sương mù/cốt đúng chuẩn và nhận diện nguy cơ sạt lở taluy.`;
+  }
+
+  function exportCSV() {
+    const header = "Thoi_Gian,Ma_Nha_Xe,Ma_Lai_Xe_An_Danh,Tuyen,Loai_Bai_Test,Diem_Nhan_Thuc,Chu_De_Con_Yeu\n";
+    const csvSafe = v => { const t=String(v ?? ""); return "\"" + (/^[=+@\-\t\r]/.test(t) ? "'" : "") + t.replace(/"/g,"\"\"") + "\""; };
+    const rows = assessmentResults.map(r =>
+      [r.time,r.company,r.driver,r.route,r.type,r.score,r.weakTopics.join("; ")].map(csvSafe).join(",")
+    ).join("\n");
+    try {
+      const blob = new Blob(["\uFEFF" + header + rows], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "sonla_bussafe_ket_qua_nhan_thuc.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      showToast("Trình duyệt đang chặn tải tệp trực tiếp; dữ liệu đã sẵn sàng trên bảng thống kê.");
+    }
+  }
+
+  function updateRiskMiniQuiz() {
+    const type = document.getElementById("repType").value;
+    const quiz = RISK_MINI_QUIZZES[type];
+    document.getElementById("miniQuizQuestion").textContent = quiz.q;
+    const fb = document.getElementById("miniQuizFeedback");
+    fb.classList.add("hidden");
+
+    const optsBox = document.getElementById("miniQuizOptions");
+    optsBox.innerHTML = quiz.opts.map((opt, idx) => `
+      <label class="opt-label" style="margin-bottom:4px;padding:6px 8px;font-size:12px;">
+        <input type="radio" name="miniQuizAns" value="${idx}" />
+        <span>${opt}</span>
+      </label>
+    `).join("");
+
+    optsBox.querySelectorAll('input[name="miniQuizAns"]').forEach(r => {
+      r.addEventListener("change", () => {
+        const selectedIdx = Number(r.value);
+        fb.classList.remove("hidden");
+        if (selectedIdx === quiz.ans) {
+          fb.textContent = "✅ Chính xác! Bạn đã nắm cách xử lý an toàn.";
+          fb.style.color = "#065F46";
+        } else {
+          fb.textContent = `⚠️ Đáp án đúng: "${quiz.opts[quiz.ans]}".`;
+          fb.style.color = "#991B1B";
+        }
+      });
+    });
+  }
+
+  function submitFieldReport() {
+    const type = document.getElementById("repType").value;
+    const typeLabel = document.getElementById("repType").selectedOptions[0].text;
+    const route = document.getElementById("repRoute").value;
+    const km = document.getElementById("repKm").value.trim();
+    if (!km) { showToast("Nhập lý trình hoặc địa danh."); return; }
+    const rawCoords = document.getElementById("repCoords").value.split(",").map(s => parseFloat(s.trim()));
+    const desc = document.getElementById("repDesc").value.trim() || "Phản ánh rủi ro/bất cập hạ tầng từ hiện trường.";
+
+    if (rawCoords.length !== 2 || !rawCoords.every(Number.isFinite) || Math.abs(rawCoords[0]) > 90 || Math.abs(rawCoords[1]) > 180) { showToast("Tọa độ không hợp lệ."); return; }
+    riskReports.unshift({
+      id: "RP-" + String(riskReports.length + 1).padStart(2, "0"),
+      type,
+      typeLabel,
+      route,
+      km,
+      lat: rawCoords[0],
+      lon: rawCoords[1],
+      desc,
+      status: "Cho_Duyet"
+    });
+
+    document.getElementById("reportModal").classList.remove("is-open");
+    renderStats();
+    showToast("Đã gửi phản ánh vào hàng chờ xác minh tại Tab 4.");
+  }
+
+  function updateAIStatusIndicator() {
+    const hasKey = false;
+    document.getElementById("aiStatusDot").className = hasKey ? "status-dot active" : "status-dot";
+  }
+
+  // Gắn sự kiện sau khi DOM sẵn sàng
+  (function initApp() {
+    for (let i = 1; i <= 4; i++) {
+      document.getElementById("tab-btn-" + i).addEventListener("click", () => switchTab(i));
+    }
+
+    document.getElementById("btnCloseToast").addEventListener("click", hideToast);
+    document.getElementById("passSelect").addEventListener("change", fetchPassWeather);
+    document.getElementById("btnRefreshWeather").addEventListener("click", fetchPassWeather);
+    document.getElementById("btnRegenWeatherAI").addEventListener("click", generateWeatherAISummary);
+
+    document.getElementById("mapFilterType").addEventListener("change", renderRiskMapAndList);
+    document.getElementById("btnZoomIn").addEventListener("click", () => zoomSchematic(1.2));
+    document.getElementById("btnZoomOut").addEventListener("click", () => zoomSchematic(0.85));
+    document.getElementById("btnZoomReset").addEventListener("click", resetSchematic);
+    document.getElementById("guideFilter").addEventListener("change", renderGuides);
+
+    document.getElementById("btnStartQuiz").addEventListener("click", startAssessment);
+    document.getElementById("btnCancelQuiz").addEventListener("click", resetQuiz);
+    document.getElementById("btnNewQuiz").addEventListener("click", resetQuiz);
+    document.getElementById("btnSubmitQuiz").addEventListener("click", submitAssessment);
+
+    document.getElementById("btnSubmitChecklist").addEventListener("click", submitChecklist);
+    document.getElementById("btnGapAnalysis").addEventListener("click", generateGapAnalysisAI);
+    document.getElementById("btnExportCSV").addEventListener("click", exportCSV);
+
+    document.getElementById("btnOpenReport").addEventListener("click", () => {
+      document.getElementById("reportModal").classList.add("is-open");
+      updateRiskMiniQuiz();
+    });
+    document.getElementById("btnCloseReport").addEventListener("click", () => document.getElementById("reportModal").classList.remove("is-open"));
+    document.getElementById("btnCancelReport").addEventListener("click", () => document.getElementById("reportModal").classList.remove("is-open"));
+    document.getElementById("repType").addEventListener("change", updateRiskMiniQuiz);
+    document.getElementById("btnSubmitReport").addEventListener("click", submitFieldReport);
+
+    document.getElementById("btnGetGPS").addEventListener("click", () => {
+      const inp = document.getElementById("repCoords");
+      if (navigator.geolocation) {
+        inp.value = "Đang định vị...";
+        navigator.geolocation.getCurrentPosition(
+          pos => { inp.value = `${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`; },
+          () => { inp.value = ""; showToast("Không lấy được GPS. Vui lòng nhập tọa độ thực tế."); }
+        );
+      } else {
+        inp.value = ""; showToast("Không lấy được GPS. Vui lòng nhập tọa độ thực tế.");
+      }
+    });
+
+      document.getElementById("btnOpenConfig").addEventListener("click", () => document.getElementById("configModal").classList.add("is-open"));
+      document.getElementById("btnCloseConfig").addEventListener("click", () => document.getElementById("configModal").classList.remove("is-open"));
+      document.getElementById("btnCancelConfig").addEventListener("click", () => document.getElementById("configModal").classList.remove("is-open"));
+      document.getElementById("btnSaveConfig").addEventListener("click", () => { document.getElementById("configModal").classList.remove("is-open"); showToast("Chế độ gợi ý nội bộ đang được sử dụng; không lưu API key."); });
+      safeStorage.remove("SONLA_GEMINI_KEY");
+    populateSelects();
+    renderGuides();
+    renderRiskMapAndList();
+    showWeatherUnavailable();
+    fetchPassWeather();
+    renderStats();
+    updateAIStatusIndicator();
+  })();
+</script>
+</body>
+</html>
